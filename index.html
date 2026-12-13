@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Predi: check your symptoms</title>
+  <meta name="description" content="Describe how you feel and Predi ranks the likely conditions, adds warnings for your region and season, and lists what to do next. It runs in your browser and stores nothing.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="wordmark" href="#start" aria-label="Predi, home">Predi</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#helps">Who it helps</a>
+      <a href="#engine">Under the hood</a>
+      <a class="btn btn-small" href="#start">Start</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Step 1: the hero is the first step of the assessment -->
+    <section class="hero" id="start" aria-labelledby="hero-title">
+      <div class="wrap">
+        <form id="profile-form" class="sentence" novalidate autocomplete="off">
+          <h1 id="hero-title" class="visually-hidden">Tell Predi about yourself</h1>
+          <p class="sentence-line">
+            <span>Hello, I'm</span>
+            <label class="inline" data-after=","><span class="visually-hidden">Your name (optional)</span>
+              <input id="f-name" name="name" type="text" placeholder="your name" maxlength="40" autocapitalize="words"></label>
+            <span>a</span>
+            <label class="inline" data-after="-year-old"><span class="visually-hidden">Your age in years</span>
+              <input id="f-age" name="age" type="number" inputmode="numeric" min="0" max="120" placeholder="age" required></label>
+            <label class="inline"><span class="visually-hidden">Gender</span>
+              <select id="f-gender" name="gender">
+                <option value="male">male</option>
+                <option value="female">female</option>
+                <option value="other">person</option>
+              </select></label>
+            <span>living in</span>
+            <label class="inline" data-after="."><span class="visually-hidden">Your city or region</span>
+              <input id="f-location" name="location" type="text" placeholder="your city" maxlength="60" required></label>
+          </p>
+          <p id="profile-error" class="form-error" role="alert" hidden></p>
+          <div class="hero-foot">
+            <p class="lede">Predi turns your symptoms into a ranked list of likely conditions, with warnings for your region and season. It runs in your browser and stores nothing.</p>
+            <button class="btn" type="submit">Continue to symptoms</button>
+          </div>
+        </form>
+      </div>
+      <svg class="pulse" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path id="pulse-path" d="M0 70 H520 l24 0 l18 -34 l26 78 l22 -92 l20 48 l14 0 H1000 l22 0 l14 -22 l20 40 l14 -18 H1600" />
+      </svg>
+    </section>
+
+    <!-- Step 2: symptoms -->
+    <section class="section symptoms" id="symptoms" aria-labelledby="sym-title" hidden>
+      <div class="wrap">
+        <h2 id="sym-title" class="h-display">What are you feeling<span id="sym-name"></span>?</h2>
+        <div class="sym-grid">
+          <div class="sym-main">
+            <form id="free-form" class="free" autocomplete="off">
+              <label for="free-text" class="field-label">Describe it in your own words</label>
+              <div class="free-row">
+                <input id="free-text" type="text" placeholder="runny nose, tummy ache and a bit of fever" maxlength="300">
+                <button class="btn btn-ghost" type="submit">Add</button>
+              </div>
+              <p class="hint">Plain language works. Predi converts phrases such as "loose motions" or "throwing up" into medical terms.</p>
+              <p id="free-feedback" class="feedback" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="browse">
+              <div class="browse-head">
+                <label for="area-filter" class="field-label">Or pick from the list</label>
+                <select id="area-filter" aria-label="Filter symptoms by body area"></select>
+              </div>
+              <div id="chip-groups" class="chip-groups"></div>
+            </div>
+          </div>
+
+          <aside class="tray" aria-labelledby="tray-title">
+            <h3 id="tray-title" class="h-small">Your symptoms <span id="tray-count" class="count">0</span></h3>
+            <ul id="tray-list" class="tray-list"></ul>
+            <p id="tray-empty" class="empty">Nothing added yet. Type above or choose from the list.</p>
+            <p id="tray-note" class="hint" hidden>Adding three or more symptoms gives a more confident result.</p>
+            <button id="run" class="btn btn-block" type="button" disabled>Run assessment</button>
+            <button id="clear-symptoms" class="link-btn" type="button" hidden>Clear symptoms</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: results -->
+    <section class="section results" id="results" aria-labelledby="res-title" hidden tabindex="-1">
+      <div class="wrap">
+        <div id="redflag" class="redflag" role="alert" hidden></div>
+
+        <div class="res-top">
+          <div class="res-primary">
+            <p class="res-kicker" id="res-for"></p>
+            <h2 id="res-title" class="h-result"></h2>
+            <p id="res-desc" class="res-desc"></p>
+            <div class="confidence" aria-label="Prediction confidence">
+              <div class="conf-head"><span class="conf-num" id="conf-num"></span><span class="conf-word" id="conf-word"></span></div>
+              <div class="rule" role="img" id="conf-rule"><span id="conf-fill"></span></div>
+              <dl class="conf-parts">
+                <div><dt>Model agreement</dt><dd id="cp-agree"></dd></div>
+                <div><dt>Lead over runner-up</dt><dd id="cp-margin"></dd></div>
+                <div><dt>Symptom coverage</dt><dd id="cp-cover"></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="res-alt">
+            <h3 class="h-small">Other conditions to consider</h3>
+            <ol id="alt-list" class="alt-list"></ol>
+          </div>
+        </div>
+
+        <div class="res-cols">
+          <section class="block region" aria-labelledby="region-title">
+            <h3 id="region-title" class="h-small">Warning for your area</h3>
+            <p id="region-text"></p>
+            <p id="region-note" class="hint"></p>
+          </section>
+          <section class="block" aria-labelledby="prec-title">
+            <h3 id="prec-title" class="h-small">What you can do now</h3>
+            <ul id="prec-list" class="ticks"></ul>
+          </section>
+          <section class="block" aria-labelledby="seek-title">
+            <h3 id="seek-title" class="h-small">When to see a doctor</h3>
+            <p id="seek-text"></p>
+            <p id="urgency-text" class="hint"></p>
+          </section>
+        </div>
+
+        <div class="models-wrap">
+          <h3 class="h-small">What each model said</h3>
+          <div class="table-scroll">
+            <table class="models">
+              <thead><tr><th scope="col">Model</th><th scope="col">Top pick</th><th scope="col" class="num">Its confidence</th><th scope="col" class="num">Weight in the vote</th></tr></thead>
+              <tbody id="models-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="res-actions">
+          <button id="new-assessment" class="btn" type="button">New assessment</button>
+          <button id="modify" class="btn btn-ghost" type="button">Change symptoms</button>
+          <button id="exit" class="link-btn" type="button">Exit and clear</button>
+        </div>
+        <p class="disclaimer">Predi is a preliminary health assessment tool. It cannot diagnose and does not replace professional medical consultation.</p>
+      </div>
+    </section>
+
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2 id="how-title" class="h-display">How Predi reaches an answer</h2>
+          <p class="lede">Every assessment follows the same path, and every step runs on your device.</p>
+        </div>
+        <ol class="pipeline">
+          <li><h3>You enter your details</h3><p>Age, gender and location. Location drives the regional warning.</p></li>
+          <li><h3>You describe your symptoms</h3><p>Pick from the list or write freely. Everyday phrases are mapped to medical terms.</p></li>
+          <li><h3>Four models vote</h3><p>A support vector machine, decision tree, gradient boosting and naïve Bayes each score every condition. Their votes are weighted by accuracy on held-out cases.</p></li>
+          <li><h3>Confidence is worked out</h3><p>It reflects how many models agree, how far the top condition leads, and how many of its key symptoms you reported.</p></li>
+          <li><h3>You get results and next steps</h3><p>The likely condition, alternatives, a warning for your region and season, and precautions. Then start again, change symptoms, or exit.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section helps" id="helps" aria-labelledby="helps-title">
+      <div class="wrap">
+        <h2 id="helps-title" class="h-display">Where Predi helps</h2>
+        <dl class="rows">
+          <div><dt>Primary care triage</dt><dd>Judge how urgent your symptoms are, and tell a minor illness you can manage at home from one that needs a doctor today. Fewer unnecessary emergency visits, and earlier care when it matters.</dd></div>
+          <div><dt>Telemedicine support</dt><dd>Arrive at a virtual appointment with your symptoms already organised, so the consultation is faster and better prepared.</dd></div>
+          <div><dt>Chronic illness management</dt><dd>Work out whether new symptoms look like a flare-up of your condition or an unrelated illness, and when they need professional attention.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section engine" id="engine" aria-labelledby="engine-title">
+      <div class="wrap split">
+        <div class="split-head">
+          <h2 id="engine-title" class="h-display">Under the hood</h2>
+          <p class="lede">The models are trained in your browser each time the page loads. Training follows the paper's protocol: a 50/50 train and test split, a 70/30 split of the training half for grid search, then scoring on the unseen half.</p>
+          <p class="hint" id="engine-status" role="status">Training models…</p>
+        </div>
+        <div>
+          <div class="table-scroll">
+            <table class="models">
+              <thead><tr><th scope="col">Model</th><th scope="col">How it decides</th><th scope="col" class="num">Held-out accuracy</th></tr></thead>
+              <tbody id="engine-body"></tbody>
+            </table>
+          </div>
+          <p class="caveat">These accuracy figures are measured on simulated cases generated from the symptom profiles in this site's knowledge base, not on patient records. They show that the models learn those profiles, not that Predi is clinically accurate. The research prototype reported 97–100% on its own dataset, and used feature selection to keep 95 of 132 symptoms; this site's smaller knowledge base uses all 43.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p class="disclaimer">Predi is a preliminary health assessment tool and should not replace professional medical consultation. In an emergency, call your local emergency number.</p>
+      <p class="hint">Everything you enter stays on this device. Nothing is sent to a server, saved, or tracked.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
